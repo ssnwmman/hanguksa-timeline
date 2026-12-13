@@ -1,0 +1,752 @@
+{
+  "id": "hanguksa-timeline",
+  "title": "History Case Files",
+  "version": "0.1.0",
+  "tagline": "검열 먹칠로 제목이 지워진 옛 기사 파일의 단서(인물·단체·사료·지도·원인·결과)를 열어 사건을 밝히고 연표에 꽂는 한국사(1910~1987) 게임",
+  "knowledgeGoal": "한국사 1910~1987 사건을 인물·단체·사료·설명·원인·결과 단서로 알아보고, 날짜 순서로 연표에 놓으며, 자료에 적힌 원인→결과 짝을 확인한다.",
+  "genre": "clue-reveal deduction with timeline placement",
+  "minutes": 6,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "playtest": {
+    "episodes": 12,
+    "randomEpisodes": 40,
+    "idleEpisodes": 6,
+    "maxSteps": 600,
+    "minWinSteps": 20,
+    "rollouts": 4,
+    "rolloutDepth": 24
+  },
+  "i18n": {
+    "locales": [
+      "ko"
+    ],
+    "default": "ko",
+    "dir": "game/i18n"
+  },
+  "baselines": {
+    "informed": "agents/informed.mjs"
+  },
+  "env": {
+    "version": 1,
+    "observationSpace": {
+      "type": "object",
+      "required": [
+        "era",
+        "phase",
+        "stage",
+        "stars",
+        "score",
+        "trust",
+        "stamp",
+        "file",
+        "files",
+        "open",
+        "covered",
+        "suspects",
+        "solved",
+        "pinned",
+        "question"
+      ],
+      "properties": {
+        "era": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 6
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "desk",
+            "pre",
+            "play",
+            "post",
+            "done"
+          ]
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "file",
+            "pin"
+          ]
+        },
+        "stars": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trust": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "stamp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "file": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "open": {
+          "type": "array",
+          "maxItems": 9,
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "text"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "period",
+                  "img",
+                  "map",
+                  "person",
+                  "org",
+                  "desc",
+                  "why",
+                  "res",
+                  "date"
+                ]
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "covered": {
+          "type": "array",
+          "maxItems": 9,
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "cost"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "period",
+                  "img",
+                  "map",
+                  "person",
+                  "org",
+                  "desc",
+                  "why",
+                  "res",
+                  "date"
+                ]
+              },
+              "cost": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2
+              }
+            }
+          }
+        },
+        "suspects": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "solved": {
+          "type": "object",
+          "required": [
+            "id",
+            "title"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          }
+        },
+        "pinned": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "date"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "question": {
+          "type": "object",
+          "required": [
+            "cells",
+            "options"
+          ],
+          "properties": {
+            "cells": {
+              "type": "array",
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "text"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "period",
+                      "img",
+                      "map",
+                      "person",
+                      "org",
+                      "desc",
+                      "why",
+                      "res",
+                      "date"
+                    ]
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "options": {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "title"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "actionSpace": {
+      "wait": {},
+      "continue": {},
+      "era-0": {},
+      "era-1": {},
+      "era-2": {},
+      "era-3": {},
+      "era-4": {},
+      "era-5": {},
+      "era-6": {},
+      "open:period": {},
+      "open:img": {},
+      "open:map": {},
+      "open:person": {},
+      "open:org": {},
+      "open:desc": {},
+      "open:why": {},
+      "open:res": {},
+      "open:date": {},
+      "pin:1": {},
+      "pin:2": {},
+      "pin:3": {},
+      "pin:4": {},
+      "pin:5": {},
+      "pin:6": {},
+      "pin:7": {},
+      "pin:8": {},
+      "pin:9": {},
+      "pin:10": {},
+      "pin:11": {},
+      "pin:12": {},
+      "pin:13": {},
+      "pin:14": {},
+      "pin:15": {},
+      "pin:16": {},
+      "pin:17": {},
+      "pin:18": {},
+      "pin:19": {},
+      "pin:20": {},
+      "pin:21": {},
+      "pin:22": {},
+      "pin:23": {},
+      "pin:24": {},
+      "pin:25": {},
+      "pin:26": {},
+      "pin:27": {},
+      "pin:28": {},
+      "pin:29": {},
+      "accuse:L109": {},
+      "q:L109": {},
+      "accuse:L111": {},
+      "q:L111": {},
+      "accuse:L113": {},
+      "q:L113": {},
+      "accuse:L115": {},
+      "q:L115": {},
+      "accuse:L117": {},
+      "q:L117": {},
+      "accuse:L119": {},
+      "q:L119": {},
+      "accuse:L121": {},
+      "q:L121": {},
+      "accuse:L123": {},
+      "q:L123": {},
+      "accuse:L125": {},
+      "q:L125": {},
+      "accuse:L127": {},
+      "q:L127": {},
+      "accuse:L129": {},
+      "q:L129": {},
+      "accuse:L131": {},
+      "q:L131": {},
+      "accuse:L133": {},
+      "q:L133": {},
+      "accuse:L135": {},
+      "q:L135": {},
+      "accuse:L137": {},
+      "q:L137": {},
+      "accuse:L141": {},
+      "q:L141": {},
+      "accuse:L143": {},
+      "q:L143": {},
+      "accuse:L145": {},
+      "q:L145": {},
+      "accuse:L147": {},
+      "q:L147": {},
+      "accuse:L149": {},
+      "q:L149": {},
+      "accuse:L151": {},
+      "q:L151": {},
+      "accuse:L153": {},
+      "q:L153": {},
+      "accuse:L155": {},
+      "q:L155": {},
+      "accuse:L157": {},
+      "q:L157": {},
+      "accuse:L159": {},
+      "q:L159": {},
+      "accuse:L161": {},
+      "q:L161": {},
+      "accuse:L163": {},
+      "q:L163": {},
+      "accuse:L165": {},
+      "q:L165": {},
+      "accuse:L167": {},
+      "q:L167": {},
+      "accuse:L169": {},
+      "q:L169": {},
+      "accuse:L171": {},
+      "q:L171": {},
+      "accuse:L173": {},
+      "q:L173": {},
+      "accuse:L175": {},
+      "q:L175": {},
+      "accuse:L177": {},
+      "q:L177": {},
+      "accuse:L179": {},
+      "q:L179": {},
+      "accuse:L181": {},
+      "q:L181": {},
+      "accuse:L183": {},
+      "q:L183": {},
+      "accuse:L185": {},
+      "q:L185": {},
+      "accuse:L187": {},
+      "q:L187": {},
+      "accuse:L189": {},
+      "q:L189": {},
+      "accuse:L191": {},
+      "q:L191": {},
+      "accuse:L193": {},
+      "q:L193": {},
+      "accuse:L195": {},
+      "q:L195": {},
+      "accuse:L197": {},
+      "q:L197": {},
+      "accuse:L199": {},
+      "q:L199": {},
+      "accuse:L203": {},
+      "q:L203": {},
+      "accuse:L205": {},
+      "q:L205": {},
+      "accuse:L207": {},
+      "q:L207": {},
+      "accuse:L209": {},
+      "q:L209": {},
+      "accuse:L211": {},
+      "q:L211": {},
+      "accuse:L213": {},
+      "q:L213": {},
+      "accuse:L215": {},
+      "q:L215": {},
+      "accuse:L217": {},
+      "q:L217": {},
+      "accuse:L219": {},
+      "q:L219": {},
+      "accuse:L221": {},
+      "q:L221": {},
+      "accuse:L223": {},
+      "q:L223": {},
+      "accuse:L225": {},
+      "q:L225": {},
+      "accuse:L227": {},
+      "q:L227": {},
+      "accuse:L229": {},
+      "q:L229": {},
+      "accuse:L231": {},
+      "q:L231": {},
+      "accuse:L233": {},
+      "q:L233": {},
+      "accuse:L235": {},
+      "q:L235": {},
+      "accuse:L237": {},
+      "q:L237": {},
+      "accuse:L239": {},
+      "q:L239": {},
+      "accuse:L241": {},
+      "q:L241": {},
+      "accuse:L243": {},
+      "q:L243": {},
+      "accuse:L245": {},
+      "q:L245": {},
+      "accuse:L249": {},
+      "q:L249": {},
+      "accuse:L251": {},
+      "q:L251": {},
+      "accuse:L253": {},
+      "q:L253": {},
+      "accuse:L255": {},
+      "q:L255": {},
+      "accuse:L257": {},
+      "q:L257": {},
+      "accuse:L259": {},
+      "q:L259": {},
+      "accuse:L261": {},
+      "q:L261": {},
+      "accuse:L263": {},
+      "q:L263": {},
+      "accuse:L265": {},
+      "q:L265": {},
+      "accuse:L267": {},
+      "q:L267": {},
+      "accuse:L269": {},
+      "q:L269": {},
+      "accuse:L271": {},
+      "q:L271": {},
+      "accuse:L273": {},
+      "q:L273": {},
+      "accuse:L275": {},
+      "q:L275": {},
+      "accuse:L277": {},
+      "q:L277": {},
+      "accuse:L279": {},
+      "q:L279": {},
+      "accuse:L281": {},
+      "q:L281": {},
+      "accuse:L283": {},
+      "q:L283": {},
+      "accuse:L285": {},
+      "q:L285": {},
+      "accuse:L287": {},
+      "q:L287": {},
+      "accuse:L291": {},
+      "q:L291": {},
+      "accuse:L293": {},
+      "q:L293": {},
+      "accuse:L295": {},
+      "q:L295": {},
+      "accuse:L297": {},
+      "q:L297": {},
+      "accuse:L299": {},
+      "q:L299": {},
+      "accuse:L301": {},
+      "q:L301": {},
+      "accuse:L303": {},
+      "q:L303": {},
+      "accuse:L305": {},
+      "q:L305": {},
+      "accuse:L307": {},
+      "q:L307": {},
+      "accuse:L309": {},
+      "q:L309": {},
+      "accuse:L313": {},
+      "q:L313": {},
+      "accuse:L315": {},
+      "q:L315": {},
+      "accuse:L317": {},
+      "q:L317": {},
+      "accuse:L319": {},
+      "q:L319": {},
+      "accuse:L321": {},
+      "q:L321": {},
+      "accuse:L323": {},
+      "q:L323": {},
+      "accuse:L325": {},
+      "q:L325": {},
+      "accuse:L327": {},
+      "q:L327": {},
+      "accuse:L329": {},
+      "q:L329": {},
+      "accuse:L331": {},
+      "q:L331": {},
+      "accuse:L333": {},
+      "q:L333": {},
+      "accuse:L335": {},
+      "q:L335": {},
+      "accuse:L337": {},
+      "q:L337": {},
+      "accuse:L339": {},
+      "q:L339": {},
+      "accuse:L341": {},
+      "q:L341": {},
+      "accuse:L343": {},
+      "q:L343": {},
+      "accuse:L347": {},
+      "q:L347": {},
+      "accuse:L349": {},
+      "q:L349": {},
+      "accuse:L351": {},
+      "q:L351": {},
+      "accuse:L353": {},
+      "q:L353": {},
+      "accuse:L355": {},
+      "q:L355": {},
+      "accuse:L357": {},
+      "q:L357": {},
+      "accuse:L359": {},
+      "q:L359": {},
+      "accuse:L361": {},
+      "q:L361": {}
+    },
+    "tasks": {
+      "splits": {
+        "train": {
+          "from": 100000,
+          "to": 199999
+        },
+        "heldout": {
+          "from": 400000,
+          "to": 499999
+        },
+        "showcase": {
+          "from": 600000,
+          "to": 699999
+        }
+      },
+      "difficulties": [
+        1,
+        2,
+        3
+      ],
+      "defaultDifficulty": 1
+    },
+    "capabilities": [
+      {
+        "id": "identify a hidden source event from a chosen subset of its source clues and place it by date among pinned events",
+        "description": "Open costly clue cells (person, organization, source image, map, description, cause, result, date) of a censored case file, accuse one of four suspect events, and pin the solved event on a dated wall timeline, across eight files per era with three trust stamps.",
+        "eval": {
+          "split": "heldout",
+          "difficulties": [
+            1,
+            2,
+            3
+          ],
+          "metrics": [
+            "success",
+            "score"
+          ]
+        },
+        "leakCheck": "Reseed the file order, first clue and suspects while keeping the era fixed; the hidden answer and covered clue texts are never in the observation."
+      }
+    ]
+  },
+  "onboarding": {
+    "firstAction": "era-0"
+  },
+  "firstlook": {
+    "ko": {
+      "about": "먹칠로 제목이 지워진 옛 신문 기사 파일의 단서를 열어 무슨 사건인지 밝히는 한국사 게임.",
+      "goal": "신뢰 도장 3개가 다 깨지기 전에 시대의 사건 파일 8개를 모두 밝히고 연표에 꽂는다.",
+      "firstAction": "열린 단서를 보고 용의 사건을 지목하거나, 덮인 단서 칸을 하나 더 연다.",
+      "confirmed": "맞으면 먹칠이 벗겨지고 별을 얻으며, 틀리면 신뢰 도장이 깨지고 원본 카드가 펼쳐진다.",
+      "nextAction": "밝혀낸 사건을 벽 연표의 맞는 틈에 꽂는다."
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "open-clue",
+        "seed": 14,
+        "prefix": [
+          "era-2",
+          "q:L225",
+          "q:L239",
+          "q:L213",
+          "q:L217",
+          "q:L245"
+        ],
+        "action": "open:desc"
+      },
+      {
+        "id": "accuse-right",
+        "seed": 14,
+        "prefix": [
+          "era-2",
+          "q:L225",
+          "q:L239",
+          "q:L213",
+          "q:L217",
+          "q:L245"
+        ],
+        "action": "accuse:L223"
+      },
+      {
+        "id": "accuse-wrong",
+        "seed": 14,
+        "prefix": [
+          "era-2",
+          "q:L225",
+          "q:L239",
+          "q:L213",
+          "q:L217",
+          "q:L245"
+        ],
+        "action": "accuse:L229"
+      },
+      {
+        "id": "pin-right",
+        "seed": 14,
+        "prefix": [
+          "era-2",
+          "q:L225",
+          "q:L239",
+          "q:L213",
+          "q:L217",
+          "q:L245",
+          "accuse:L223"
+        ],
+        "action": "pin:1"
+      },
+      {
+        "id": "pin-wrong",
+        "seed": 14,
+        "prefix": [
+          "era-2",
+          "q:L225",
+          "q:L239",
+          "q:L213",
+          "q:L217",
+          "q:L245",
+          "accuse:L223"
+        ],
+        "action": "pin:2"
+      }
+    ]
+  },
+  "art": {
+    "line": "code",
+    "staging": {
+      "cases": [
+        {
+          "id": "first-solve",
+          "actor": "senior",
+          "seed": 14,
+          "prefix": [
+            "era-2",
+            "q:L225",
+            "q:L239",
+            "q:L213",
+            "q:L217",
+            "q:L245"
+          ],
+          "action": "accuse:L223"
+        }
+      ]
+    }
+  },
+  "life": {
+    "cast": "solo"
+  },
+  "engine": "plain",
+  "look": {
+    "dimension": "2d",
+    "style": "paper-collage",
+    "stylisation": "1987년 신문사 자료실 책상 위 누런 기사 파일과 검열 먹칠, 붉은 고무 지면 도장, 벽 연표와 빨간 줄.",
+    "palette": [
+      "#d9c39a",
+      "#efe3c4",
+      "#2b2620",
+      "#b3362b",
+      "#c4302b",
+      "#9c7a4a",
+      "#2f4a6b",
+      "#5d6658",
+      "#3d6b45"
+    ],
+    "camera": "책상을 똑바로 내려다보는 평면 시점",
+    "conceit": "Censored case files in a 1987 newspaper archive"
+  },
+  "platforms": [
+    "phone",
+    "desktop"
+  ],
+  "ux": {
+    "loss": "event",
+    "turnLimits": false
+  }
+}

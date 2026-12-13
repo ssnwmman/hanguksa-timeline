@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko" data-ga-loss-event="lossCause">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title data-i18n="title">역사 수사 파일</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="world" data-ga-world data-ga-art-stage>
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <!-- 자료실 책상: 시대 고르기 -->
+  <section id="desk" class="scene" hidden>
+    <div class="desk-head">
+      <p class="desk-subtitle" data-ga-copy="subtitle" data-i18n="subtitle"></p>
+      <h2 data-i18n="desk.title"></h2>
+      <p class="desk-sub" data-i18n="desk.sub"></p>
+      <p id="campaign" class="campaign"></p>
+      <button type="button" class="ga-button final-open" id="final-open" data-ga-ui="final-open" hidden data-i18n="final.open"></button>
+    </div>
+    <ol id="eras" class="eras"></ol>
+  </section>
+
+  <!-- 수사 책상: 벽 연표 + 사건 파일 + 용의 사건 -->
+  <section id="case" class="scene" hidden>
+    <div id="board" class="board">
+      <div class="board-head"><span id="era-name"></span><span id="era-span"></span></div>
+      <p id="wall-sum" class="wall-sum"></p>
+      <div id="rail" class="rail"></div>
+      <svg id="lines" class="lines" aria-hidden="true"></svg>
+    </div>
+    <article id="file" class="file" data-ga-world-object="file">
+      <div class="file-head">
+        <span id="file-no" class="file-no"></span>
+        <h2 id="file-title" class="file-title"></h2>
+        <span id="file-stamp" class="page-stamp"></span>
+      </div>
+      <div id="cells" class="cells"></div>
+    </article>
+    <div id="suspects" class="suspects">
+      <p id="suspect-hint" class="tray-hint"></p>
+      <div id="suspect-list" class="suspect-list"></div>
+    </div>
+  </section>
+
+  <!-- 오 선배의 쪽지 (사전·사후 점검) -->
+  <section id="quiz" class="scene" hidden>
+    <div class="note">
+      <h2 id="quiz-title"></h2>
+      <p id="quiz-ask" class="quiz-ask"></p>
+      <p id="quiz-last" class="quiz-last" aria-live="polite"></p>
+      <div id="quiz-cells" class="cells quiz-cells"></div>
+      <div id="quiz-body" class="quiz-body"></div>
+      <p id="quiz-preview" class="quiz-preview" data-ga-preview data-ga-impact="low" data-i18n="quiz.preview"></p>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section id="end" class="scene" hidden>
+    <div class="note end-note">
+      <div id="final-anim" class="final-anim" hidden aria-hidden="true"></div>
+      <div id="end-stamp" class="end-stamp"></div>
+      <h2 id="end-title"></h2>
+      <p id="end-line"></p>
+      <p id="end-last" class="end-last" hidden></p>
+      <table class="score">
+        <thead><tr><th></th><th data-i18n="end.pre"></th><th data-i18n="end.post"></th></tr></thead>
+        <tbody><tr class="total"><th data-i18n="end.check"></th><td id="pre-total"></td><td id="post-total"></td></tr></tbody>
+      </table>
+      <p id="end-change" class="end-change"></p>
+      <p id="end-best" class="end-best"></p>
+      <div class="end-actions">
+        <button type="button" class="ga-button" data-ga-restart data-ga-ui="restart" data-i18n="action.retry"></button>
+        <button type="button" class="ga-button ghost" id="to-desk" data-i18n="action.desk"></button>
+        <button type="button" class="ga-button ghost" id="wipe" data-ga-ui="wipe" hidden data-i18n="final.wipe"></button>
+      </div>
+      <div id="end-missed" class="end-missed"></div>
+    </div>
+  </section>
+
+  <div id="senior" class="senior" aria-live="polite">
+    <div id="bubble" class="bubble" data-ga-feedback></div>
+  </div>
+  <div id="ceremony" class="ga-toast" aria-live="polite"></div>
+  <div id="verdict" class="verdict" role="dialog" aria-modal="true" aria-live="assertive" hidden></div>
+<div id="confirm" class="confirm" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-text">
+    <div class="note confirm-box">
+      <p id="confirm-text"></p>
+      <div class="confirm-actions">
+        <button type="button" class="ga-button" id="confirm-yes" data-i18n="confirm.yes"></button>
+        <button type="button" class="ga-button ghost" id="confirm-no" data-i18n="confirm.no"></button>
+      </div>
+    </div>
+  </div>
+  <div id="link-banner" class="link-banner" aria-live="polite"></div>
+  <div id="zoom" class="zoom" hidden><img id="zoom-img" alt="" /><p id="zoom-cap"></p></div>
+</div>
+
+<header id="hud" class="band top" data-ga-hud>
+  <h1 class="ga-hud" data-ga-copy="title" data-i18n="title"></h1>
+  <p class="ga-hud goal" id="goal" data-ga-goal></p>
+  <div class="ga-hud meters">
+    <span id="stars" class="stars"><span class="lbl" data-i18n="hud.stars"></span><span id="star-row" class="star-row"></span></span>
+    <span id="trust" class="trust" data-ga-meter="trust" data-ga-min="0" data-ga-max="3"><span class="lbl" data-i18n="hud.trust"></span><span id="trust-row" class="trust-row"></span></span>
+    <span id="left" class="left" data-ga-meter="score" data-ga-min="0" data-ga-max="120"></span>
+  </div>
+</header>
+<footer class="band bottom">
+  <button class="ga-button icon" id="mute" type="button" data-ga-audio="mute" data-i18n-label="hud.sound"></button>
+  <button class="ga-button icon" id="motion" type="button" data-i18n-label="hud.motion"></button>
+  <button class="ga-button" id="pause" type="button"></button>
+</footer>
+
+<!-- 원본 카드 (틀렸을 때 / 다시 보기) -->
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <article class="sheet-card">
+    <p id="sheet-why" class="sheet-why"></p>
+    <div class="sheet-top"><span id="sheet-date" class="stamp"></span><span id="sheet-page" class="pg"></span></div>
+    <h3 id="sheet-title"></h3>
+    <ul id="sheet-body"></ul>
+    <div id="sheet-rel" class="rel"></div>
+    <figure id="sheet-fig" hidden><img id="sheet-img" alt="" /><figcaption id="sheet-cap"></figcaption></figure>
+    <p class="sheet-src" data-i18n="sheet.source"></p>
+    <p id="sheet-preview" class="sheet-preview" data-ga-preview data-ga-impact="low" data-i18n="sheet.next"></p>
+    <button type="button" class="ga-button" id="sheet-close" aria-describedby="sheet-preview" data-i18n="action.continue"></button>
+  </article>
+</div>
+
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="data/images.js"></script>
+<script src="i18n.js"></script>
+<script src="audio.js"></script>
+<script src="art.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
